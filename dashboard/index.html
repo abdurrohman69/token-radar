@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="sweep" aria-hidden="true"><span></span></div>
+    <div class="title">
+      <h1>TOKEN RADAR</h1>
+      <p class="sub">Which pre-token protocol is worth farming next — and what to do about it.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="controls" aria-label="Filter the board">
+    <input id="q" type="search" placeholder="Search a protocol…" autocomplete="off">
+    <select id="cat" aria-label="Category"></select>
+    <select id="chain" aria-label="Chain"></select>
+    <label class="check"><input id="watch" type="checkbox"> Watchlist only</label>
+    <select id="sort" aria-label="Sort by">
+      <option value="value">Sort: implied value</option>
+      <option value="tvl">Sort: TVL</option>
+      <option value="growth">Sort: 7-day growth</option>
+      <option value="age">Sort: oldest first</option>
+    </select>
+  </section>
+
+  <div class="main">
+    <section class="board-wrap">
+      <div class="board-head">
+        <h2 id="boardTitle">The board</h2>
+        <span id="count" class="count"></span>
+      </div>
+      <div class="chart" id="chart" aria-label="Top ten by implied value"></div>
+      <div class="table-scroll">
+        <table class="board" id="board">
+          <thead><tr>
+            <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+            <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+            <th class="num">Implied value</th><th class="barcol" title="Each row's implied value against the #1 protocol">Share of #1</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="note" id="boardNote"></p>
+    </section>
+
+    <aside class="detail" id="detail" aria-label="Protocol detail"></aside>
+  </div>
+
+  <section class="live">
+    <h2>Already trading — the market's own values, not a model's</h2>
+    <p class="note">These protocols record a token, so they never enter the ranked board. Their market cap is what the market says the token is worth today.</p>
+    <div class="table-scroll live-scroll">
+      <table class="board" id="liveTable">
+        <thead><tr>
+          <th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">Market cap</th><th class="num">7d</th><th class="num">Mcap / TVL</th>
+        </tr></thead>
+        <tbody id="liveRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="method">
+    <h2>How the radar scores</h2>
+    <p id="formula"></p>
+    <p class="note">“Records no token” is DefiLlama's record, never proof a protocol has none. Implied value is this radar's own claim: it is not a prediction that a token will launch, or when, or at what price. Data: <span id="source"></span></p>
+  </footer>
+</div>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
