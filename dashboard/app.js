@@ -129,7 +129,7 @@
         '<td class="num"><b>' + money(r.implied_value_usd) + '</b></td>' +
         '<td><div class="share" title="' + Math.round(r.implied_value_usd / topV * 100) + '% of #1"><i style="width:' + w + '%"></i></div></td></tr>';
     }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:22px">No protocol matches these filters.</td></tr>';
-    $('boardNote').textContent = 'Implied value is this radar’s own claim from the snapshot’s figures — TVL, 7-day growth, age with no token, chain reach and sector. The Share of #1 bar is each row’s implied value against the #1 protocol. Click a row for its farm plan.';
+    $('boardNote').textContent = 'Implied value is this radar’s own claim from the snapshot’s figures — TVL, 7-day growth, age with no token, chain reach and sector. Wrapped, staked and bridged products of tokens that already trade are never ranked. The Share of #1 bar is each row’s implied value against the #1 protocol. Click a row for its farm plan.';
   }
 
   // ---- detail view ----
@@ -168,7 +168,7 @@
       '<br>= <b>' + money(r.implied_value_usd) + '</b> implied launch value</div>' +
       '<h3>How to farm it</h3>' +
       '<ol class="steps">' + r.farm_steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-      '<div class="warn">No token is promised. Farm only with money you can lose, and never pay anyone to claim for you.</div>';
+      '<div class="warn">No token is promised, and the implied value is an order-of-magnitude claim, not a price. Farm only with money you can lose, and never pay anyone to claim for you.</div>';
   }
 
   // ---- already trading ----
@@ -186,7 +186,11 @@
     '</code> × growth (7-day change clamped to ' + m.growth_floor + '%…+' + m.growth_cap + '%, weight ' + m.growth_weight +
     ') × maturity (0.65 + age up to ' + m.maturity_days + ' days × 0.35) × chain reach (+' + Math.round(m.breadth_per_chain * 100) +
     '% a chain, up to ' + m.breadth_max_chains + ' extra) × sector multiple. The watchlist floor is <code>' + money(R.floor_usd) +
-    '</code> of TVL; the board adds ' + R.early_size + ' early protocols below it, ranked by the same formula. No protocol name is ever special-cased.';
+    '</code> of TVL, and it is a floor, never a ceiling: the board ranks all ' + R.board_size +
+    ' protocols that record no token and are not a wrapped, staked or bridged product of a token that already trades (' +
+    R.watchlist_size + ' watchlist + ' + R.early_size + ' beyond it, at any size), by the same formula. ' +
+    'The model was checked against the live-token protocols in the same snapshot, whose market caps are shown above; ' +
+    'implied values are order-of-magnitude claims. No protocol name is ever special-cased.';
   $('source').textContent = R.source;
 
   // ---- wiring ----

@@ -2,7 +2,9 @@
 //
 // One sealed snapshot of the protocol universe in, one ranked board out. The board
 // covers every slug on the snapshot's watchlist (the floor, never the ceiling) and
-// adds the early pre-token protocols below the floor the radar exists to find.
+// every other protocol that records no token and is not a wrapped, staked or
+// bridged product of a token that already trades — the same exclusion rule the
+// watchlist itself uses, applied at every size, not only above the floor.
 // Live-token protocols are kept apart: they already trade, so the dashboard shows
 // the market's own market cap for them, never a model's guess.
 //
@@ -96,8 +98,21 @@ export const CATEGORY_MULTIPLE: Record<string, number> = {
 /** The model's version label: the dashboard names it. */
 export const MODEL_VERSION = 'radar-2';
 
-/** How many pre-token protocols below the watchlist floor the early radar carries. */
-export const EARLY_ROWS = 260;
+/** Categories that are products of a token that already trades, never a launch candidate. */
+export const EXCLUDED_CATEGORIES = new Set([
+  'Bridge',
+  'Canonical Bridge',
+  'Liquid Staking',
+  'Liquid Restaking',
+  'Restaked BTC',
+  'CEX',
+]);
+
+/** Exchange names a wrapped or staked product begins with. */
+const EXCHANGE_PREFIXES = ['Binance', 'Coinbase', 'Bybit', 'Kraken', 'Bitget', 'OKX', 'Bitfinex', 'Gemini'];
+
+/** A whole word that marks a wrapped or staked product in a protocol's name. */
+const WRAPPED_WORD = /\b(wrapped|staked|staking)\b/i;
 
 /** How many live-token protocols the Already-trading view carries, by market cap. */
 export const LIVE_ROWS = 30;
@@ -252,9 +267,21 @@ export function isPreToken(p: SnapshotProtocol): boolean {
   return p.mcap_usd === null && p.gecko_id === null && p.symbol === null;
 }
 
-/** Whether a protocol is one the board may rank: pre-token, not an exchange, not a versioned pool. */
+/**
+ * Whether a protocol is one the board may rank: it records no token and is not a
+ * wrapped, staked or bridged product of a token that already trades. This is the
+ * watchlist's own exclusion rule (excluded categories, versioned names,
+ * wrapped/staked/staking names, exchange prefixes) without its size floor: the
+ * floor is where the house's reading started, not where the radar stops.
+ */
 export function isRankable(p: SnapshotProtocol): boolean {
-  return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name);
+  return (
+    isPreToken(p) &&
+    !(p.category !== null && EXCLUDED_CATEGORIES.has(p.category)) &&
+    !VERSIONED.test(p.name) &&
+    !WRAPPED_WORD.test(p.name) &&
+    !EXCHANGE_PREFIXES.some((prefix) => p.name.startsWith(prefix))
+  );
 }
 
 /** The snapshot's protocol by slug. */
@@ -271,13 +298,13 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
     const p = index.get(slug);
     if (p !== undefined) chosen.set(slug, p);
   }
-  // The early radar: pre-token protocols below the watchlist floor, by TVL, capped.
-  // A chosen protocol stays chosen: the early rows add to the watchlist, never replace it.
-  const early = snapshot.protocols
-    .filter((p) => !chosen.has(p.slug) && isRankable(p) && p.tvl_usd < snapshot.floor_usd)
-    .sort((a, b) => b.tvl_usd - a.tvl_usd || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
-    .slice(0, EARLY_ROWS);
-  for (const p of early) chosen.set(p.slug, p);
+  // Beyond the floor: every other rankable pre-token protocol, at any size —
+  // below the floor the radar exists to find them early, and above it a protocol
+  // the watchlist leaves out is no worse a subject. A chosen protocol stays
+  // chosen: these rows add to the watchlist, never replace it.
+  for (const p of snapshot.protocols) {
+    if (!chosen.has(p.slug) && isRankable(p)) chosen.set(p.slug, p);
+  }
 
   const scored = [...chosen.values()].map((p) => {
     const v = impliedValue(p, snapshot.as_of, model);
